@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  role         String     @default("ANALYST")
+  createdAt    DateTime   @default(now())
+  auditLogs    AuditLog[]
+}
+
+model PurchaseOrder {
+  id             String    @id @default(cuid())
+  poNumber       String    @unique
+  vendorName     String
+  approvedAmount Float
+  costCentre     String
+  status         String
+  invoices       Invoice[]
+}
+
+model Invoice {
+  id               String           @id @default(cuid())
+  invoiceNumber    String           @unique
+  vendorName       String
+  poNumber         String?
+  amount           Float
+  status           String           @default("Pending")
+  aiRecommendation String?
+  aiRationale      String?
+  aiConfidence     Float?
+  aiFlags          String?
+  humanOverride    String?
+  overrideReason   String?
+  poId             String?
+  po               PurchaseOrder?   @relation(fields: [poId], references: [id])
+  resolvedAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  auditLogs        AuditLog[]
+  document         InvoiceDocument?
+}
+
+model InvoiceDocument {
+  id        String   @id @default(cuid())
+  invoiceId String   @unique
+  fileName  String
+  data      Bytes
+  createdAt DateTime @default(now())
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  entityType String
+  entityId   String
+  action     String
+  oldValue   String?
+  newValue   String?
+  timestamp  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id])
+  invoice    Invoice  @relation(fields: [entityId], references: [id])
+}
