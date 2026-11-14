@@ -164,6 +164,11 @@ decisions disagreeing with AI log HUMAN_OVERRIDE with old and new values.
 
 ## Checks and architecture
 
+For an interviewer-focused account of the AI-assisted build, see the
+[prompt portfolio](prompts/README.md). It includes the candidate's actual staged
+requests, annotated outcomes, archived runtime prompt v1, and the evidence behind
+the v2 refinement. Documentation and historical prompts are not loaded by the app.
+
 ```powershell
 npm test
 npm run build
