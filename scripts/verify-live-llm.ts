@@ -90,6 +90,7 @@ async function main() {
           verifiedAt: new Date().toISOString(),
           ...result.metadata,
           auditId: audit.id,
+          promptVersion: recorded.promptVersion,
           invoiceNumber: "INV-002",
           latencyMs: Date.now() - start,
           timeoutMs: getLLMTimeoutMs(),

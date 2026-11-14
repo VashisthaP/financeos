@@ -26,7 +26,7 @@ export default defineConfig({
         NEXTAUTH_SECRET: "local-integration-test-secret-not-for-use",
         OPENAI_API_KEY: "local-mock-key",
         OPENAI_BASE_URL: "http://127.0.0.1:3101/v1",
-        OPENAI_MODEL: "z-ai/glm-5.3-flash",
+        OPENAI_MODEL: "nvidia/nemotron-3.5-bolt-e4b",
         LLM_TIMEOUT_MS: "10000",
         NEXT_TELEMETRY_DISABLED: "1",
       },

@@ -293,7 +293,7 @@ test("authenticated triage, persistence, human override, filters and failure rec
   const aiAudit = await db.auditLog.findFirstOrThrow({
     where: { entityId: invoice.id, action: "AI_TRIAGE" },
   });
-  expect(JSON.parse(aiAudit.newValue!).model).toBe("z-ai/glm-5.3-flash");
+  expect(JSON.parse(aiAudit.newValue!).model).toBe("nvidia/nemotron-3.5-bolt-e4b");
   expect(JSON.parse(aiAudit.newValue!).endpoint).toBe(
     "http://127.0.0.1:3101/v1",
   );

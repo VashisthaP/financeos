@@ -1,0 +1,160 @@
+{
+  "verifiedAt": "2026-11-14T17:45:55.369Z",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "total": 15,
+  "matched": 15,
+  "allStatusesRemainedPending": true,
+  "results": [
+    {
+      "invoiceNumber": "INV-001",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 1281,
+      "rationale": "The invoice matches an open PO with an approved amount equal to the invoice amount.",
+      "responseId": "chatcmpl-f61c0022-3a33-48a9-86b5-01705c781af6",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-002",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matches": true,
+      "latencyMs": 739,
+      "rationale": "The invoice amount exceeds the approved PO amount while the PO is open and exists.",
+      "responseId": "chatcmpl-bb744ce6-7cd2-4483-b063-a7032fe93c60",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-003",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 816,
+      "rationale": "The invoice matches an open PO with the correct amount and vendor.",
+      "responseId": "chatcmpl-95a48bde-e2a8-429d-9e6f-11f9beae38bd",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-004",
+      "expected": "reject",
+      "actual": "reject",
+      "matches": true,
+      "latencyMs": 847,
+      "rationale": "A missing PO reference with a vendor not known in the PO register results in rejection based on policy 3.",
+      "responseId": "chatcmpl-350576b0-9f66-477a-9788-bb83fd1e17d0",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-005",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 825,
+      "rationale": "The invoice matches an open PO with the correct amount and the vendor is known.",
+      "responseId": "chatcmpl-0ee04985-d752-4a3f-bba9-e43a5d81316b",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-006",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matches": true,
+      "latencyMs": 840,
+      "rationale": "The invoice is flagged as a duplicate but the PO is open and matches the amount.",
+      "responseId": "chatcmpl-ae7f6fac-139f-4540-8cf2-a9ef60518b11",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-007",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 885,
+      "rationale": "The invoice matches an open PO with an approved amount exceeding the invoice amount.",
+      "responseId": "chatcmpl-f64a3b8a-59b2-4702-852b-35945d25b382",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-008",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matches": true,
+      "latencyMs": 730,
+      "rationale": "The invoice amount exceeds the approved PO amount but the PO is open and exists.",
+      "responseId": "chatcmpl-dc1a5f4e-4fc0-4807-824b-647d36b86da2",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-009",
+      "expected": "reject",
+      "actual": "reject",
+      "matches": true,
+      "latencyMs": 694,
+      "rationale": "The supplied PO reference does not exist in the PO register.",
+      "responseId": "chatcmpl-6da51a43-1e15-4960-ba23-d26a9147351f",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-010",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 830,
+      "rationale": "The invoice matches an open PO with the correct amount and the vendor is known.",
+      "responseId": "chatcmpl-c0ee00b5-f574-44d6-be07-86b2ce0119fb",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-011",
+      "expected": "reject",
+      "actual": "reject",
+      "matches": true,
+      "latencyMs": 796,
+      "rationale": "The matching PO has a status of Closed, which takes priority over other discrepancies.",
+      "responseId": "chatcmpl-8946a473-996a-485a-b87c-a27ee623bcd4",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-012",
+      "expected": "approve",
+      "actual": "approve",
+      "matches": true,
+      "latencyMs": 770,
+      "rationale": "The invoice matches an open PO with an approved amount equal to the invoice amount.",
+      "responseId": "chatcmpl-e2f29a04-6630-4b59-98f4-b8efbd5ac321",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-013",
+      "expected": "reject",
+      "actual": "reject",
+      "matches": true,
+      "latencyMs": 699,
+      "rationale": "The matching PO status is Closed, which takes priority over all other conditions.",
+      "responseId": "chatcmpl-fcb48f29-f04d-4710-8c0a-de353103c84f",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-014",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matches": true,
+      "latencyMs": 886,
+      "rationale": "A missing PO reference requires escalation because the vendor is known in the PO register.",
+      "responseId": "chatcmpl-e336650d-30a3-42cb-b947-c6cccaac5195",
+      "promptVersion": "v2"
+    },
+    {
+      "invoiceNumber": "INV-015",
+      "expected": "escalate",
+      "actual": "escalate",
+      "matches": true,
+      "latencyMs": 726,
+      "rationale": "The invoice amount exceeds the approved PO amount but the PO is open and exists.",
+      "responseId": "chatcmpl-b4439bf1-b95e-44b8-936b-8e77471caea7",
+      "promptVersion": "v2"
+    }
+  ]
+}

@@ -19,14 +19,12 @@ export function inspectInvoice(
   orders: PurchaseOrder[],
 ) {
   const flags: string[] = [];
+  const vendorKnown = orders.some(
+    (po) => normalized(po.vendorName) === normalized(invoice.vendorName),
+  );
   if (!invoice.poNumber) flags.push("Missing PO reference");
   else if (!invoice.po) flags.push("PO does not exist");
-  if (
-    !orders.some(
-      (po) => normalized(po.vendorName) === normalized(invoice.vendorName),
-    )
-  )
-    flags.push("Unrecognised vendor");
+  if (!vendorKnown) flags.push("Unrecognised vendor");
   if (invoice.po) {
     if (invoice.po.status === "Closed") flags.push("PO is Closed");
     if (normalized(invoice.po.vendorName) !== normalized(invoice.vendorName))
@@ -47,7 +45,7 @@ export function inspectInvoice(
     )
     .map((other) => other.invoiceNumber);
   if (duplicates.length) flags.push("Duplicate Invoice");
-  return { flags, duplicates };
+  return { flags, duplicates, vendorKnown };
 }
 export async function invoiceData() {
   const [invoices, orders] = await prisma.$transaction([

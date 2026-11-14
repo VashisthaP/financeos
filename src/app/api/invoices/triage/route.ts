@@ -25,6 +25,7 @@ export async function POST(request: Request) {
         loadPrompt("invoice-triage-user", {
           invoiceNumber: JSON.stringify(invoice.invoiceNumber),
           vendorName: JSON.stringify(invoice.vendorName),
+          vendorKnown: String(evidence.vendorKnown),
           amount: invoice.amount,
           poNumber: JSON.stringify(invoice.poNumber),
           poMatchStatus: JSON.stringify(invoice.po),
@@ -82,7 +83,7 @@ export async function POST(request: Request) {
           }),
           newValue: JSON.stringify({
             ...data,
-            promptVersion: "v1",
+            promptVersion: "v2",
             ...metadata,
           }),
         },

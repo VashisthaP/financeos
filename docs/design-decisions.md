@@ -39,11 +39,11 @@ runtime validation checks recommendation values, confidence bounds, and flags
 before anything becomes an AI decision. A configurable deadline and disabled retries
 bound waiting time. Timeouts, malformed responses, and rate limits return an
 explicit manual-review state, not a fabricated recommendation. The selected model
-is NVIDIA-hosted z-ai/glm-5.3-flash through the OpenAI SDK, replacing gpt-4o-mini
-at the user's request. This preserves structured output and human control. Endpoint and model metadata are
-audited. Inference sends synthetic invoice evidence to NVIDIA; storage stays local.
-The deadline increased from ten to sixty seconds for NVIDIA latency; both timed
-out. Real-model verification remains pending.
+is NVIDIA-hosted nvidia/nemotron-3.5-bolt-e4b through the OpenAI SDK. GLM serving
+timed out; Nemotron returned real invoice JSON within the original ten-second
+deadline. Provider metadata is audited; storage stays local. Prompt v2 makes
+vendor recognition explicit and prioritizes closed-PO rejection. A real run
+matched all fifteen seed labels, not a guarantee beyond this synthetic dataset.
 
 ## AI assists; humans control payment decisions
 

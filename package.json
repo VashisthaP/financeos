@@ -13,7 +13,8 @@
     "test": "tsx --test tests/*.test.ts",
     "setup:local": "node scripts/setup-local.mjs",
     "demo:pdfs": "tsx scripts/generate-demo-pdfs.ts",
-    "verify:live": "tsx scripts/verify-live-llm.ts"
+    "verify:live": "tsx scripts/verify-live-llm.ts",
+    "evaluate:live": "tsx scripts/evaluate-seed.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",

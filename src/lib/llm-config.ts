@@ -1,7 +1,7 @@
 export function getLLMConfig(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ) {
-  const model = env.OPENAI_MODEL?.trim() || "z-ai/glm-5.3-flash";
+  const model = env.OPENAI_MODEL?.trim() || "nvidia/nemotron-3.5-bolt-e4b";
   const endpoint = (
     env.OPENAI_BASE_URL?.trim() || "https://integrate.api.nvidia.com/v1"
   ).replace(/\/+$/, "");

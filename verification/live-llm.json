@@ -1,0 +1,23 @@
+{
+  "verifiedAt": "2026-11-14T17:47:05.356Z",
+  "model": "nvidia/nemotron-3.5-bolt-e4b",
+  "endpoint": "https://integrate.api.nvidia.com/v1",
+  "responseModel": "nvidia/nemotron-3.5-bolt-e4b",
+  "responseId": "chatcmpl-be99676b-c8b3-4f10-9758-fcc7026ea081",
+  "auditId": "cmwgp73lo001tyuvgvj1oxph3",
+  "promptVersion": "v2",
+  "invoiceNumber": "INV-002",
+  "latencyMs": 932,
+  "timeoutMs": 10000,
+  "advice": {
+    "recommendation": "escalate",
+    "rationale": "The invoice amount exceeds the approved PO amount while the PO is open and valid.",
+    "confidence": 1,
+    "flags": [
+      "Amount exceeds PO"
+    ]
+  },
+  "statusRemainedPending": true,
+  "recommendationPersisted": true,
+  "auditPersisted": true
+}

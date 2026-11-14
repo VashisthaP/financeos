@@ -53,7 +53,7 @@ export async function requestTriage(
       {
         model,
         response_format: { type: "json_object" },
-        temperature: 0.5,
+        temperature: 0,
         top_p: 1,
         max_tokens: 1024,
         stream: false,

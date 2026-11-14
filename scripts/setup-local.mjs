@@ -16,8 +16,8 @@ const defaults = {
   NEXTAUTH_SECRET: randomBytes(32).toString("hex"),
   OPENAI_API_KEY: "",
   OPENAI_BASE_URL: "https://integrate.api.nvidia.com/v1",
-  OPENAI_MODEL: "z-ai/glm-5.3-flash",
-  LLM_TIMEOUT_MS: "60000",
+  OPENAI_MODEL: "nvidia/nemotron-3.5-bolt-e4b",
+  LLM_TIMEOUT_MS: "10000",
 };
 for (const [key, value] of Object.entries(defaults)) {
   if (!values[key]) {

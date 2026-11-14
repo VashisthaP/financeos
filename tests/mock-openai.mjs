@@ -8,7 +8,7 @@ const server = http.createServer(async (req, res) => {
   for await (const chunk of req) input += chunk;
   const request = JSON.parse(input);
   if (
-    request.model !== "z-ai/glm-5.3-flash" ||
+    request.model !== "nvidia/nemotron-3.5-bolt-e4b" ||
     request.response_format?.type !== "json_object"
   ) {
     res.writeHead(400, { "Content-Type": "application/json" });

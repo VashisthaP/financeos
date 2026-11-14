@@ -64,7 +64,7 @@ test("NVIDIA model uses the OpenAI SDK, JSON mode and typed metadata", async (t)
       assert.equal(body.model, "z-ai/glm-5.3-flash");
       assert.equal(body.max_tokens, 1024);
       assert.equal(body.stream, false);
-      assert.equal(body.temperature, 0.5);
+      assert.equal(body.temperature, 0);
       assert.deepEqual(body.response_format, { type: "json_object" });
       assert.deepEqual(
         body.messages.map((m: { role: string }) => m.role),
@@ -94,7 +94,7 @@ test("provider configuration preserves explicit overrides and live verification 
     );
   }
   assert.deepEqual(getLLMConfig({}), {
-    model: "z-ai/glm-5.3-flash",
+    model: "nvidia/nemotron-3.5-bolt-e4b",
     endpoint: "https://integrate.api.nvidia.com/v1",
   });
   assert.deepEqual(
@@ -214,7 +214,10 @@ test(
   async (t) => {
     const original = process.env.LLM_TIMEOUT_MS;
     process.env.LLM_TIMEOUT_MS = "10000";
-    t.after(() => { if (original === undefined) delete process.env.LLM_TIMEOUT_MS; else process.env.LLM_TIMEOUT_MS = original; });
+    t.after(() => {
+      if (original === undefined) delete process.env.LLM_TIMEOUT_MS;
+      else process.env.LLM_TIMEOUT_MS = original;
+    });
     let calls = 0;
     const client = new OpenAI({
       apiKey: "local-test-only",
@@ -315,6 +318,13 @@ test("matching preserves the original invoice, flags subsequent duplicates and a
       [po],
     ).flags.includes("PO does not exist"),
   );
+  const missingPO = inspectInvoice(
+    { ...invoice, po: null, poNumber: null },
+    [invoice],
+    [po],
+  );
+  assert.equal(missingPO.vendorKnown, true);
+  assert.ok(!missingPO.flags.includes("Unrecognised vendor"));
   assert.ok(
     inspectInvoice(
       { ...invoice, po: { ...po, status: "Closed" } },
