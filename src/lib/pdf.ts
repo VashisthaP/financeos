@@ -4,9 +4,10 @@ import { z } from "zod";
 import { ApiError } from "./api";
 import { suggestInvoiceFields } from "./invoice-fields";
 import {
-  documentIntelligenceEnabled,
-  extractWithDocumentIntelligence,
-} from "./document-intelligence";
+  extractWithVisionModel,
+  visionExtractionEnabled,
+  visionModel,
+} from "./vision-extractor";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 const workerResult = z.discriminatedUnion("ok", [
@@ -111,22 +112,22 @@ export async function inspectPdf(file: File) {
   }
   const hasText = !!parsed.text.trim();
   let fields = suggestInvoiceFields(parsed.text);
-  let engine: "local" | "azure-document-intelligence" = "local";
+  let engine: "local" | "vision-model" = "local";
   let message = hasText
     ? "Text extracted locally. Verify every field against the PDF before saving; suggestions may be incomplete."
-    : "This PDF has no readable text (for example, a scan). Enter the invoice fields manually, or configure Azure Document Intelligence for OCR. The original PDF will still be attached.";
-  if (documentIntelligenceEnabled()) {
+    : "This PDF has no readable text (for example, a scan). Enter the invoice fields manually, or set VISION_MODEL to read scans with a vision model. The original PDF will still be attached.";
+  const complete = ["invoiceNumber", "vendorName", "invoiceDate", "poNumber", "amount", "taxAmount"].every(
+    (key) => key in fields,
+  );
+  // Only documents the local patterns could not fully read leave the machine.
+  if (!complete && visionExtractionEnabled()) {
     try {
-      // Service output wins; local text patterns fill any gaps.
-      fields = {
-        ...fields,
-        ...(await extractWithDocumentIntelligence(bytes)),
-      };
-      engine = "azure-document-intelligence";
-      message =
-        "Fields extracted with Azure Document Intelligence (OCR-capable). Verify every field against the PDF before saving.";
+      // Local deterministic matches win; the vision model fills the gaps.
+      fields = { ...(await extractWithVisionModel(bytes)), ...fields };
+      engine = "vision-model";
+      message = `Missing fields were read from the page image by ${visionModel()}. Verify every field against the PDF before saving.`;
     } catch {
-      message += " Azure Document Intelligence was unavailable, so local extraction was used.";
+      message += " The vision model was unavailable, so only local extraction was used.";
     }
   }
   return {

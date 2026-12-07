@@ -18,6 +18,7 @@
     "evaluate:live": "tsx scripts/evaluate-seed.ts"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^0.1.100",
     "@prisma/client": "6.19.0",
     "bcryptjs": "^3.0.2",
     "dotenv": "^16.6.0",
@@ -26,8 +27,8 @@
     "openai": "^6.0.0",
     "react": "^18",
     "react-dom": "^18",
-    "zod": "^3.25.0",
-    "unpdf": "1.4.0"
+    "unpdf": "1.4.0",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
@@ -36,11 +37,11 @@
     "@types/react-dom": "^18",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "pdf-lib": "^1.17.1",
     "postcss": "^8",
     "prisma": "6.19.0",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.20.0",
-    "typescript": "^5",
-    "pdf-lib": "^1.17.1"
+    "typescript": "^5"
   }
 }

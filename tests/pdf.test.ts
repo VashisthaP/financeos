@@ -5,7 +5,7 @@ import { Worker } from "node:worker_threads";
 import path from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { suggestInvoiceFields, normalizeDate } from "../src/lib/invoice-fields";
-import { mapFields } from "../src/lib/document-intelligence";
+import { cleanModelFields } from "../src/lib/vision-extractor";
 
 async function extract(
   data: Uint8Array,
@@ -52,24 +52,28 @@ test("date, tax and unlabeled formats are normalised", () => {
   assert.equal(normalizeDate("March 5th, 2025"), "2025-03-05");
   assert.equal(normalizeDate("31/02/2025"), undefined);
 });
-test("Azure Document Intelligence output maps to invoice fields", () => {
+test("vision model output is sanitised and never trusted blindly", () => {
   assert.deepEqual(
-    mapFields({
-      InvoiceId: { valueString: "A-77" },
-      VendorName: { valueString: "Acme Pty Ltd" },
-      InvoiceDate: { valueDate: "2025-03-05" },
-      PurchaseOrder: { valueString: "po-2025-0042" },
-      InvoiceTotal: { valueCurrency: { amount: 3850 } },
-      TotalTax: { valueCurrency: { amount: 350 } },
+    cleanModelFields({
+      invoiceNumber: " SV-5521 ",
+      vendorName: "SecureVault Storage",
+      invoiceDate: "April 2, 2025",
+      poNumber: "po-2024-01 0",
+      amount: 5500.004,
+      taxAmount: 500,
     }),
     {
-      invoiceNumber: "A-77",
-      vendorName: "Acme Pty Ltd",
-      poNumber: "PO-2025-0042",
-      amount: 3850,
-      taxAmount: 350,
-      invoiceDate: "2025-03-05",
+      invoiceNumber: "SV-5521",
+      vendorName: "SecureVault Storage",
+      poNumber: "PO-2024-010",
+      amount: 5500,
+      taxAmount: 500,
+      invoiceDate: "2025-04-02",
     },
+  );
+  assert.deepEqual(
+    cleanModelFields({ amount: -5, taxAmount: -1, invoiceDate: "31/02/2025", vendorName: " " }),
+    {},
   );
 });
 test("ambiguous totals and absent fields are not guessed", () => {

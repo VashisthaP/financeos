@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
@@ -183,5 +183,22 @@ async function main() {
     await writeFile(path.join(output, `${inv.file}.pdf`), await pdf.save());
   }
   console.log(`Generated ${fresh.length} fresh demo PDFs in demo/fresh.`);
+  // A real scan: the page is an image with no text layer.
+  const { renderPageAsImage, getDocumentProxy } = await import("unpdf");
+  const source = await getDocumentProxy(
+    new Uint8Array(await readFile(path.join(output, "FRESH-02-over-po-amount.pdf"))),
+  );
+  const png = await renderPageAsImage(source, 1, {
+    canvasImport: () => import("@napi-rs/canvas"),
+    scale: 2,
+  });
+  const scan = await PDFDocument.create();
+  scan.addPage([595, 842]).drawImage(await scan.embedPng(png), {
+    x: 0,
+    y: 0,
+    width: 595,
+    height: 842,
+  });
+  await writeFile(path.join(output, "FRESH-10-scanned-image.pdf"), await scan.save());
 }
 void main();

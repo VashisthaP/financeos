@@ -16,8 +16,8 @@ its dependencies report security advisories and are not intended for production.
 
 The workflow includes PDF uploads, local text extraction with human confirmation,
 manual entry and source-field corrections, PO matching, filters, AI triage, human
-decisions, audit history, and dashboard metrics. Scans are accepted with manual
-field entry; OCR is not implemented. Real AI availability must be verified using
+decisions, audit history, and dashboard metrics. Scanned PDFs are read by an
+optional vision model; without it they need manual field entry. Real AI availability must be verified using
 your own API key before the interview.
 
 ## Local setup
@@ -67,8 +67,8 @@ is the shareable template. Never commit `.env`, API keys, or SQLite files.
 | OPENAI_BASE_URL   | `https://integrate.api.nvidia.com/v1`                     |
 | OPENAI_MODEL      | `nvidia/nemotron-3.5-bolt-e4b`                             |
 | LLM_TIMEOUT_MS    | `10000`; configurable within 1–120 seconds                |
-| AZURE_DI_ENDPOINT | Optional. Azure AI Document Intelligence endpoint (OCR)    |
-| AZURE_DI_KEY      | Optional. Key for the endpoint above                       |
+| VISION_MODEL      | Optional. Vision model for scanned/unusual PDFs (see below) |
+| (unset)           | Leave `VISION_MODEL` empty to keep all extraction local    |
 
 Without a key, triage shows **AI unavailable, manual triage required.** Manual
 review remains available. Set your key directly in `.env` and restart the server
@@ -93,7 +93,7 @@ new key directly in the ignored `.env` file before continuing.
 ## Demo workflow
 
 1. Sign in and open the invoice desk; all 15 Appendix A2 invoices are available.
-2. Select New invoice and upload `demo\invoices\DEMO-UPLOAD-001.pdf`. For "fresh invoice" demos, upload any file from `demo\fresh\` (`npm run demo:fresh` regenerates them): a clean match, over-PO amount, closed PO, unknown vendor with no PO, vendor mismatch, invalid PO, duplicate of INV-001, a different label layout, and a scanned PDF with no text layer.
+2. Select New invoice and upload `demo\invoices\DEMO-UPLOAD-001.pdf`. For "fresh invoice" demos, upload any file from `demo\fresh\` (`npm run demo:fresh` regenerates them): a clean match, over-PO amount, closed PO, unknown vendor with no PO, vendor mismatch, invalid PO, duplicate of INV-001, a different label layout, a blank page, and a real scan (`FRESH-10`, an image-only PDF read by the vision model).
 3. Check the suggested fields against the PDF, confirm the checkbox and create the invoice.
 4. Open its detail page, run AI triage, and review the rationale. Status stays Pending.
 5. Approve, escalate or reject. Explain overrides and manual-only decisions.
@@ -117,10 +117,13 @@ runs in a memory-limited worker with a ten-second deadline. Password-protected,
 malformed or over-limit PDFs are rejected explicitly. Text-based PDFs receive
 label-based field suggestions, not guaranteed extraction. Conflicting totals
 are not guessed. Extracted fields: invoice number, vendor, invoice date, PO
-number, amount and tax amount. When `AZURE_DI_ENDPOINT` and `AZURE_DI_KEY` are
-set, the `prebuilt-invoice` model supplies the fields (including OCR for scanned
-PDFs) and local patterns fill gaps; if it fails, local extraction is used. Without
-it, scanned PDFs need manual entry. The three stages stay separate: (1) extraction,
+number, amount and tax amount. Local patterns run first. If any field is still
+missing and `VISION_MODEL` is set (default `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`,
+same NVIDIA endpoint and key), the first and last page are rendered as images and
+read by that vision model, which fills only the gaps; local matches win. This is
+how scanned PDFs are read. Only PDFs the local patterns cannot fully read are sent
+to the model, and its output is validated and still needs human confirmation.
+If the model fails, local extraction is used. The three stages stay separate: (1) extraction,
 (2) deterministic validation against PO, vendor and duplicate records (previewed
 before saving and re-run on triage), (3) LLM exception advice. Every
 upload requires human confirmation before invoice and PDF bytes are saved in one

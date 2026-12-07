@@ -159,7 +159,7 @@ export function InvoiceForm({
           />
           <p className="mt-2 text-xs text-[#66776e]">
             Up to 5 MB / 20 pages. Text PDFs are read locally; scanned PDFs
-            need Azure Document Intelligence (OCR) to be configured.
+            are read by a vision model when one is configured.
           </p>
           {notice && (
             <p role="status" className="mt-3 text-sm text-[#526052]">
