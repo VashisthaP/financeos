@@ -54,7 +54,8 @@ new values. Version checks prevent a slow AI response from overwriting a
 concurrent human decision. Override rate measures disagreement among reviewed
 invoices with AI advice, excluding manual-only cases. This supports prompt improvement. Scope deliberately excludes processes
 two and three, production deployment, SSO, and multi-tenancy. PDF uploads extract
-text locally and require human confirmation; scans use manual entry rather than
-OCR. Source corrections invalidate active advice and decisions while preserving
+text locally and require human confirmation. Fields the local patterns miss, including
+scanned pages, are read by an optional Nemotron vision model; without it scans use
+manual entry. Source corrections invalidate active advice and decisions while preserving
 the original document and audit history. Size, page and processing limits keep
 document intake bounded for the local demonstration.
