@@ -67,6 +67,8 @@ is the shareable template. Never commit `.env`, API keys, or SQLite files.
 | OPENAI_BASE_URL   | `https://integrate.api.nvidia.com/v1`                     |
 | OPENAI_MODEL      | `nvidia/nemotron-3.5-bolt-e4b`                             |
 | LLM_TIMEOUT_MS    | `10000`; configurable within 1–120 seconds                |
+| AZURE_DI_ENDPOINT | Optional. Azure AI Document Intelligence endpoint (OCR)    |
+| AZURE_DI_KEY      | Optional. Key for the endpoint above                       |
 
 Without a key, triage shows **AI unavailable, manual triage required.** Manual
 review remains available. Set your key directly in `.env` and restart the server
@@ -114,7 +116,13 @@ Uploads are limited to 5 MB, 20 pages, and 50,000 extracted characters. Processi
 runs in a memory-limited worker with a ten-second deadline. Password-protected,
 malformed or over-limit PDFs are rejected explicitly. Text-based PDFs receive
 label-based field suggestions, not guaranteed extraction. Conflicting totals
-are not guessed. Image-only/scanned PDFs require manual entry, not OCR. Every
+are not guessed. Extracted fields: invoice number, vendor, invoice date, PO
+number, amount and tax amount. When `AZURE_DI_ENDPOINT` and `AZURE_DI_KEY` are
+set, the `prebuilt-invoice` model supplies the fields (including OCR for scanned
+PDFs) and local patterns fill gaps; if it fails, local extraction is used. Without
+it, scanned PDFs need manual entry. The three stages stay separate: (1) extraction,
+(2) deterministic validation against PO, vendor and duplicate records (previewed
+before saving and re-run on triage), (3) LLM exception advice. Every
 upload requires human confirmation before invoice and PDF bytes are saved in one
 database transaction. Original PDFs are downloaded through an authenticated route.
 

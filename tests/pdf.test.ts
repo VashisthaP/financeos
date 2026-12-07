@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 import { Worker } from "node:worker_threads";
 import path from "node:path";
 import { PDFDocument } from "pdf-lib";
-import { suggestInvoiceFields } from "../src/lib/invoice-fields";
+import { suggestInvoiceFields, normalizeDate } from "../src/lib/invoice-fields";
+import { mapFields } from "../src/lib/document-intelligence";
 
 async function extract(
   data: Uint8Array,
@@ -33,6 +34,43 @@ test("real sample PDF extraction recovers label-based suggestions", async () => 
     poNumber: "PO-2024-002",
     amount: 3850,
   });
+});
+test("date, tax and unlabeled formats are normalised", () => {
+  assert.deepEqual(
+    suggestInvoiceFields(
+      "Supplier: Acme Pty Ltd\nInvoice No: A-77\nInvoice Date: 05/03/2025\nPurchase Order: PO-2025-0042\nGST (10%): $350.00\nTotal Due: $3,850.00\n",
+    ),
+    {
+      invoiceNumber: "A-77",
+      vendorName: "Acme Pty Ltd",
+      poNumber: "PO-2025-0042",
+      amount: 3850,
+      taxAmount: 350,
+      invoiceDate: "2025-03-05",
+    },
+  );
+  assert.equal(normalizeDate("March 5th, 2025"), "2025-03-05");
+  assert.equal(normalizeDate("31/02/2025"), undefined);
+});
+test("Azure Document Intelligence output maps to invoice fields", () => {
+  assert.deepEqual(
+    mapFields({
+      InvoiceId: { valueString: "A-77" },
+      VendorName: { valueString: "Acme Pty Ltd" },
+      InvoiceDate: { valueDate: "2025-03-05" },
+      PurchaseOrder: { valueString: "po-2025-0042" },
+      InvoiceTotal: { valueCurrency: { amount: 3850 } },
+      TotalTax: { valueCurrency: { amount: 350 } },
+    }),
+    {
+      invoiceNumber: "A-77",
+      vendorName: "Acme Pty Ltd",
+      poNumber: "PO-2025-0042",
+      amount: 3850,
+      taxAmount: 350,
+      invoiceDate: "2025-03-05",
+    },
+  );
 });
 test("ambiguous totals and absent fields are not guessed", () => {
   assert.equal(

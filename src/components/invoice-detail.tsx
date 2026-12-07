@@ -102,6 +102,18 @@ export function InvoiceDetail({
                 </dd>
               </div>
               <div>
+                <dt className="text-[#66776e]">Invoice date</dt>
+                <dd className="mt-1">{invoice.invoiceDate ?? "Not supplied"}</dd>
+              </div>
+              <div>
+                <dt className="text-[#66776e]">Tax amount</dt>
+                <dd className="mono mt-1">
+                  {invoice.taxAmount === null || invoice.taxAmount === undefined
+                    ? "Not supplied"
+                    : money(invoice.taxAmount)}
+                </dd>
+              </div>
+              <div>
                 <dt className="text-[#66776e]">Received</dt>
                 <dd className="mt-1">
                   {new Date(invoice.createdAt).toLocaleDateString("en-GB")}

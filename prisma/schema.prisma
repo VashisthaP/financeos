@@ -32,6 +32,8 @@ model Invoice {
   vendorName       String
   poNumber         String?
   amount           Float
+  taxAmount        Float?
+  invoiceDate      String?
   status           String           @default("Pending")
   aiRecommendation String?
   aiRationale      String?

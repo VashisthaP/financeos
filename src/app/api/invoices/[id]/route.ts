@@ -40,12 +40,16 @@ export async function PATCH(
           vendorName: data.vendorName,
           poNumber: data.poNumber || null,
           amount: data.amount,
+          taxAmount: data.taxAmount ?? null,
+          invoiceDate: data.invoiceDate || null,
         };
         if (
           old.invoiceNumber === fields.invoiceNumber &&
           old.vendorName === fields.vendorName &&
           old.poNumber === fields.poNumber &&
-          old.amount === fields.amount
+          old.amount === fields.amount &&
+          old.taxAmount === fields.taxAmount &&
+          old.invoiceDate === fields.invoiceDate
         )
           throw new ApiError(400, "No invoice fields have changed.");
         const po = fields.poNumber

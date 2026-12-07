@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { api, ApiError, authenticated } from "@/lib/api";
 import { boundedFormData, inspectPdf } from "@/lib/pdf";
+import { previewChecks } from "@/lib/invoices";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   return api(async () => {
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
       fileName: preview.fileName,
       fields: preview.fields,
       pages: preview.pages,
+      engine: preview.engine,
+      validation: await previewChecks(preview.fields),
       message: preview.message,
     });
   });

@@ -10,7 +10,10 @@ type Draft = {
   vendorName: string;
   amount: string;
   poNumber: string;
+  taxAmount: string;
+  invoiceDate: string;
 };
+type Validation = { missing: string[]; flags: string[] };
 export function InvoiceForm({
   onSaved,
   editing,
@@ -23,7 +26,13 @@ export function InvoiceForm({
     vendorName: editing?.vendorName ?? "",
     amount: editing ? String(editing.amount) : "",
     poNumber: editing?.poNumber ?? "",
+    taxAmount:
+      editing?.taxAmount === null || editing?.taxAmount === undefined
+        ? ""
+        : String(editing.taxAmount),
+    invoiceDate: editing?.invoiceDate ?? "",
   });
+  const [validation, setValidation] = useState<Validation | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,6 +56,8 @@ export function InvoiceForm({
             ...draft,
             amount: Number(draft.amount),
             poNumber: draft.poNumber || null,
+            taxAmount: draft.taxAmount === "" ? null : Number(draft.taxAmount),
+            invoiceDate: draft.invoiceDate || null,
           };
           if (editing)
             await fetchJson(`/api/invoices/${editing.id}`, {
@@ -100,11 +111,14 @@ export function InvoiceForm({
               setFile(null);
               setNotice("");
               setReviewed(false);
+              setValidation(null);
               setDraft({
                 invoiceNumber: "",
                 vendorName: "",
                 amount: "",
                 poNumber: "",
+                taxAmount: "",
+                invoiceDate: "",
               });
               if (!selected) return;
               setBusy(true);
@@ -121,7 +135,13 @@ export function InvoiceForm({
                   poNumber: fields.poNumber ?? "",
                   amount:
                     fields.amount === undefined ? "" : String(fields.amount),
+                  taxAmount:
+                    fields.taxAmount === undefined
+                      ? ""
+                      : String(fields.taxAmount),
+                  invoiceDate: fields.invoiceDate ?? "",
                 });
+                setValidation(preview.validation);
                 setFile(selected);
                 setNotice(preview.message);
               } catch (error) {
@@ -138,13 +158,34 @@ export function InvoiceForm({
             }}
           />
           <p className="mt-2 text-xs text-[#66776e]">
-            Up to 5 MB / 20 pages. Extraction stays local. Scans support manual
-            entry, not OCR.
+            Up to 5 MB / 20 pages. Text PDFs are read locally; scanned PDFs
+            need Azure Document Intelligence (OCR) to be configured.
           </p>
           {notice && (
             <p role="status" className="mt-3 text-sm text-[#526052]">
               {notice}
             </p>
+          )}
+          {validation && (
+            <div className="mt-3 rounded-lg bg-white p-3 text-sm" role="status">
+              <p className="font-semibold">
+                Validation preview (against PO and vendor records)
+              </p>
+              {validation.missing.length > 0 && (
+                <p className="mt-1 text-amber-800">
+                  Not found on the invoice: {validation.missing.join(", ")}
+                </p>
+              )}
+              {validation.flags.length > 0 ? (
+                <ul className="mt-1 list-disc pl-5 text-red-800">
+                  {validation.flags.map((flag) => (
+                    <li key={flag}>{flag}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-green-800">No exceptions detected.</p>
+              )}
+            </div>
           )}
         </div>
       )}
@@ -160,6 +201,8 @@ export function InvoiceForm({
           ["vendorName", "Vendor name"],
           ["amount", "Amount (AUD)"],
           ["poNumber", "PO reference (optional)"],
+          ["invoiceDate", "Invoice date (optional)"],
+          ["taxAmount", "Tax amount (optional)"],
         ] as const
       ).map(([name, label]) => (
         <div key={name}>
@@ -169,10 +212,22 @@ export function InvoiceForm({
             name={name}
             value={draft[name]}
             disabled={busy}
-            required={name !== "poNumber"}
-            type={name === "amount" ? "number" : "text"}
-            step={name === "amount" ? ".01" : undefined}
-            min={name === "amount" ? ".01" : undefined}
+            required={
+              name !== "poNumber" &&
+              name !== "invoiceDate" &&
+              name !== "taxAmount"
+            }
+            type={
+              name === "amount" || name === "taxAmount"
+                ? "number"
+                : name === "invoiceDate"
+                  ? "date"
+                  : "text"
+            }
+            step={name === "amount" || name === "taxAmount" ? ".01" : undefined}
+            min={
+              name === "amount" ? ".01" : name === "taxAmount" ? "0" : undefined
+            }
             maxLength={name === "vendorName" ? 200 : 100}
             onChange={(event) => {
               setDraft({ ...draft, [name]: event.target.value });

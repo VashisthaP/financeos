@@ -3,6 +3,10 @@ import path from "node:path";
 import { z } from "zod";
 import { ApiError } from "./api";
 import { suggestInvoiceFields } from "./invoice-fields";
+import {
+  documentIntelligenceEnabled,
+  extractWithDocumentIntelligence,
+} from "./document-intelligence";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 const workerResult = z.discriminatedUnion("ok", [
@@ -105,6 +109,26 @@ export async function inspectPdf(file: File) {
     };
     throw new ApiError(422, messages[parsed.code]);
   }
+  const hasText = !!parsed.text.trim();
+  let fields = suggestInvoiceFields(parsed.text);
+  let engine: "local" | "azure-document-intelligence" = "local";
+  let message = hasText
+    ? "Text extracted locally. Verify every field against the PDF before saving; suggestions may be incomplete."
+    : "This PDF has no readable text (for example, a scan). Enter the invoice fields manually, or configure Azure Document Intelligence for OCR. The original PDF will still be attached.";
+  if (documentIntelligenceEnabled()) {
+    try {
+      // Service output wins; local text patterns fill any gaps.
+      fields = {
+        ...fields,
+        ...(await extractWithDocumentIntelligence(bytes)),
+      };
+      engine = "azure-document-intelligence";
+      message =
+        "Fields extracted with Azure Document Intelligence (OCR-capable). Verify every field against the PDF before saving.";
+    } catch {
+      message += " Azure Document Intelligence was unavailable, so local extraction was used.";
+    }
+  }
   return {
     bytes,
     fileName: path
@@ -112,9 +136,8 @@ export async function inspectPdf(file: File) {
       .replace(/[^a-zA-Z0-9._ -]/g, "_")
       .slice(0, 150),
     pages: parsed.pages,
-    fields: suggestInvoiceFields(parsed.text),
-    message: parsed.text.trim()
-      ? "Text extracted locally. Verify every field against the PDF before saving; suggestions may be incomplete."
-      : "This PDF has no readable text (for example, a scan). Enter the invoice fields manually; the original PDF will still be attached.",
+    fields,
+    engine,
+    message,
   };
 }

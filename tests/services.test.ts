@@ -279,6 +279,8 @@ const invoice: Invoice = {
   invoiceNumber: "INV-001",
   vendorName: "Vendor",
   amount: 100,
+  taxAmount: null,
+  invoiceDate: null,
   poNumber: "PO-1",
   poId: "po",
   status: "Pending",

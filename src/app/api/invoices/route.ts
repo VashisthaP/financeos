@@ -49,6 +49,8 @@ export async function POST(request: Request) {
         vendorName: form.get("vendorName"),
         poNumber: form.get("poNumber") || null,
         amount: Number(form.get("amount")),
+        taxAmount: form.get("taxAmount") ? Number(form.get("taxAmount")) : null,
+        invoiceDate: form.get("invoiceDate") || null,
       };
       document = await inspectPdf(file);
     } else input = await body(request);
