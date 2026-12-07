@@ -93,7 +93,7 @@ new key directly in the ignored `.env` file before continuing.
 ## Demo workflow
 
 1. Sign in and open the invoice desk; all 15 Appendix A2 invoices are available.
-2. Select New invoice and upload `demo\invoices\DEMO-UPLOAD-001.pdf`.
+2. Select New invoice and upload `demo\invoices\DEMO-UPLOAD-001.pdf`. For "fresh invoice" demos, upload any file from `demo\fresh\` (`npm run demo:fresh` regenerates them): a clean match, over-PO amount, closed PO, unknown vendor with no PO, vendor mismatch, invalid PO, duplicate of INV-001, a different label layout, and a scanned PDF with no text layer.
 3. Check the suggested fields against the PDF, confirm the checkbox and create the invoice.
 4. Open its detail page, run AI triage, and review the rationale. Status stays Pending.
 5. Approve, escalate or reject. Explain overrides and manual-only decisions.
