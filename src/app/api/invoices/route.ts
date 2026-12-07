@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { api, ApiError, authenticated, body } from "@/lib/api";
 import { invoiceFields } from "@/lib/invoice-fields";
-import { boundedFormData, inspectPdf } from "@/lib/pdf";
+import { boundedFormData, inspectDocument } from "@/lib/pdf";
 import { invoiceData, inspectInvoice, statuses } from "@/lib/invoices";
 import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
@@ -41,9 +41,9 @@ export async function POST(request: Request) {
       const form = await boundedFormData(request);
       const file = form.get("file");
       if (!(file instanceof File))
-        throw new ApiError(400, "Select a PDF file.");
+        throw new ApiError(400, "Select a PDF or image file.");
       if (form.get("confirmed") !== "true")
-        throw new ApiError(400, "Confirm the invoice fields against the PDF.");
+        throw new ApiError(400, "Confirm the invoice fields against the original document.");
       input = {
         invoiceNumber: form.get("invoiceNumber"),
         vendorName: form.get("vendorName"),
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         taxAmount: form.get("taxAmount") ? Number(form.get("taxAmount")) : null,
         invoiceDate: form.get("invoiceDate") || null,
       };
-      document = await inspectPdf(file);
+      document = await inspectDocument(file);
     } else input = await body(request);
     const data = invoiceFields.parse(input);
     const poNumber = data.poNumber || null;
@@ -66,7 +66,11 @@ export async function POST(request: Request) {
         poId: po?.id ?? null,
         ...(document && {
           document: {
-            create: { fileName: document.fileName, data: document.bytes },
+            create: {
+              fileName: document.fileName,
+              mimeType: document.mimeType,
+              data: document.bytes,
+            },
           },
         }),
         auditLogs: {

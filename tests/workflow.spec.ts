@@ -58,7 +58,7 @@ test("PDF upload, authenticated original, audited correction and re-triage", asy
   ).toBe(413);
   await page.goto("/invoices");
   await page.getByRole("button", { name: "+ New invoice" }).click();
-  await page.getByLabel("Upload invoice PDF (optional)").setInputFiles(file);
+  await page.getByLabel("Upload invoice PDF or image (optional)").setInputFiles(file);
   await expect(page.getByLabel("Invoice number", { exact: true })).toHaveValue(
     number,
   );
@@ -72,7 +72,7 @@ test("PDF upload, authenticated original, audited correction and re-triage", asy
     page.getByRole("button", { name: "Create invoice", exact: true }),
   ).toBeDisabled();
   await page
-    .getByLabel("I checked these fields against the original PDF.")
+    .getByLabel("I checked these fields against the original document.")
     .check();
   await page
     .getByRole("button", { name: "Create invoice", exact: true })

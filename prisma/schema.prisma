@@ -54,6 +54,7 @@ model InvoiceDocument {
   id        String   @id @default(cuid())
   invoiceId String   @unique
   fileName  String
+  mimeType  String   @default("application/pdf")
   data      Bytes
   createdAt DateTime @default(now())
   invoice   Invoice  @relation(fields: [invoiceId], references: [id])

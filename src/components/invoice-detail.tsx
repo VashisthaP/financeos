@@ -75,7 +75,7 @@ export function InvoiceDetail({
                   className="text-sm underline"
                   href={`/api/invoices/${invoice.id}/document`}
                 >
-                  Download original PDF
+                  Download original document
                 </a>
               )}
             </div>

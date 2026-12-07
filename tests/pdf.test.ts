@@ -6,6 +6,7 @@ import path from "node:path";
 import { PDFDocument } from "pdf-lib";
 import { suggestInvoiceFields, normalizeDate } from "../src/lib/invoice-fields";
 import { cleanModelFields } from "../src/lib/vision-extractor";
+import { inspectDocument } from "../src/lib/pdf";
 
 async function extract(
   data: Uint8Array,
@@ -76,7 +77,28 @@ test("vision model output is sanitised and never trusted blindly", () => {
     {},
   );
 });
-test("ambiguous totals and absent fields are not guessed", () => {
+test("vision output copes with formatted numbers, # prefixes and printed dates", () => {
+  assert.deepEqual(
+    cleanModelFields({
+      invoiceNumber: "#INV-23012",
+      invoiceDateText: "01 Aug, 2025",
+      invoiceDate: "2025-01-01",
+      amount: "AUD 15,400.00",
+      taxAmount: "n/a",
+    }),
+    { invoiceNumber: "INV-23012", invoiceDate: "2025-08-01", amount: 15400 },
+  );
+});
+test("images are accepted only when content matches a supported type", async () => {
+  await assert.rejects(
+    inspectDocument(new File(["not an image"], "invoice.jpg")),
+    { status: 415 },
+  );
+  await assert.rejects(
+    inspectDocument(new File([Buffer.from([0xff, 0xd8, 0xff, 0xe0])], "invoice.gif")),
+    { status: 415 },
+  );
+});test("ambiguous totals and absent fields are not guessed", () => {
   assert.equal(
     suggestInvoiceFields("Total Due: 100.00\nGrand Total: 120.00\n").amount,
     undefined,

@@ -2,7 +2,7 @@ import { Worker } from "node:worker_threads";
 import path from "node:path";
 import { z } from "zod";
 import { ApiError } from "./api";
-import { suggestInvoiceFields } from "./invoice-fields";
+import { suggestInvoiceFields, type InvoiceFields } from "./invoice-fields";
 import {
   extractWithVisionModel,
   visionExtractionEnabled,
@@ -53,15 +53,82 @@ export async function boundedFormData(request: Request): Promise<FormData> {
   }
 }
 
-export async function inspectPdf(file: File) {
+const IMAGE_TYPES = [
+  { mime: "image/jpeg", ext: [".jpg", ".jpeg", ".jfif"], magic: [0xff, 0xd8, 0xff] },
+  { mime: "image/png", ext: [".png"], magic: [0x89, 0x50, 0x4e, 0x47] },
+] as const;
+const MAX_IMAGE_PIXELS = 40_000_000;
+
+function imagePixels(bytes: Buffer, mime: string): number {
+  if (mime === "image/png") return bytes.readUInt32BE(16) * bytes.readUInt32BE(20);
+  for (let i = 2; i + 9 < bytes.length; ) {
+    if (bytes[i] !== 0xff) return Infinity;
+    const marker = bytes[i + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+      return bytes.readUInt16BE(i + 5) * bytes.readUInt16BE(i + 7);
+    i += 2 + bytes.readUInt16BE(i + 2);
+  }
+  return Infinity;
+}
+
+const safeName = (name: string) =>
+  path
+    .basename(name.replaceAll("\\", "/"))
+    .replace(/[^a-zA-Z0-9._ -]/g, "_")
+    .slice(0, 150);
+
+export async function inspectDocument(file: File) {
   if (file.size === 0 || file.size > MAX_PDF_BYTES)
-    throw new ApiError(413, "Choose a non-empty PDF up to 5 MB.");
+    throw new ApiError(413, "Choose a non-empty file up to 5 MB.");
   const bytes = Buffer.from(await file.arrayBuffer());
-  if (
-    !file.name.toLowerCase().endsWith(".pdf") ||
-    bytes.subarray(0, 5).toString("ascii") !== "%PDF-"
-  )
-    throw new ApiError(415, "Only valid PDF files are accepted.");
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".pdf") && bytes.subarray(0, 5).toString("ascii") === "%PDF-")
+    return inspectPdf(file, bytes);
+  const image = IMAGE_TYPES.find(
+    (type) =>
+      type.ext.some((ext) => lower.endsWith(ext)) &&
+      type.magic.every((byte, i) => bytes[i] === byte),
+  );
+  if (!image)
+    throw new ApiError(415, "Only valid PDF, JPG, JFIF or PNG files are accepted.");
+  return inspectImage(file, bytes, image.mime);
+}
+
+async function inspectImage(file: File, bytes: Buffer<ArrayBuffer>, mime: string) {
+  let pixels: number;
+  try {
+    pixels = imagePixels(bytes, mime);
+  } catch {
+    pixels = Infinity;
+  }
+  if (!(pixels > 0 && pixels <= MAX_IMAGE_PIXELS))
+    throw new ApiError(422, "The image is damaged or larger than 40 megapixels.");
+  let fields: Partial<InvoiceFields> = {};
+  let engine: "local" | "vision-model" = "local";
+  let message =
+    "Images can only be read by a vision model. Set VISION_MODEL, or enter the invoice fields manually. The original image will still be attached.";
+  if (visionExtractionEnabled()) {
+    try {
+      fields = await extractWithVisionModel(bytes, "image");
+      engine = "vision-model";
+      message = `Fields were read from the image by ${visionModel()}. Verify every field against the original before saving.`;
+    } catch {
+      message =
+        "The vision model could not read this image. Enter the invoice fields manually; the original image will still be attached.";
+    }
+  }
+  return {
+    bytes,
+    mimeType: mime,
+    fileName: safeName(file.name),
+    pages: 1,
+    fields,
+    engine,
+    message,
+  };
+}
+
+async function inspectPdf(file: File, bytes: Buffer<ArrayBuffer>) {
   const parsed = await new Promise<z.infer<typeof workerResult>>(
     (resolve, reject) => {
       const worker = new Worker(
@@ -132,10 +199,8 @@ export async function inspectPdf(file: File) {
   }
   return {
     bytes,
-    fileName: path
-      .basename(file.name.replaceAll("\\", "/"))
-      .replace(/[^a-zA-Z0-9._ -]/g, "_")
-      .slice(0, 150),
+    mimeType: "application/pdf",
+    fileName: safeName(file.name),
     pages: parsed.pages,
     fields,
     engine,

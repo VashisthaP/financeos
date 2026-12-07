@@ -8,16 +8,17 @@ description: Local invoice exception triage with PDF intake, human review and an
 Repository: <https://github.com/VashisthaP/financeos>
 
 FinanceOS implements Process 1: Invoice Exception Triage. Next.js 14 provides the
-UI and API, SQLite stores records and original PDFs, NextAuth handles local login,
+UI and API, SQLite stores records and original documents, NextAuth handles local login,
 and NVIDIA hosts `nvidia/nemotron-3.5-bolt-e4b` inference through the OpenAI-compatible SDK.
 No cloud deployment is configured.
 The application binds only to loopback. Next.js 14 is retained for the assignment;
 its dependencies report security advisories and are not intended for production.
 
-The workflow includes PDF uploads, local text extraction with human confirmation,
-manual entry and source-field corrections, PO matching, filters, AI triage, human
-decisions, audit history, and dashboard metrics. Scanned PDFs are read by an
-optional vision model; without it they need manual field entry. Real AI availability must be verified using
+The workflow includes PDF and image uploads, local text extraction with human
+confirmation, manual entry and source-field corrections, PO matching, filters, AI
+triage, human decisions, audit history, and dashboard metrics. Scanned PDFs and
+images (JPG, JFIF, PNG) are read by an optional vision model; without it they need
+manual field entry. Real AI availability must be verified using
 your own API key before the interview.
 
 ## Local setup
@@ -67,7 +68,7 @@ is the shareable template. Never commit `.env`, API keys, or SQLite files.
 | OPENAI_BASE_URL   | `https://integrate.api.nvidia.com/v1`                     |
 | OPENAI_MODEL      | `nvidia/nemotron-3.5-bolt-e4b`                             |
 | LLM_TIMEOUT_MS    | `10000`; configurable within 1–120 seconds                |
-| VISION_MODEL      | Optional. Vision model for scanned/unusual PDFs (see below) |
+| VISION_MODEL      | Optional. Vision model for scans, photos and images        |
 | (unset)           | Leave `VISION_MODEL` empty to keep all extraction local    |
 
 Without a key, triage shows **AI unavailable, manual triage required.** Manual
@@ -110,24 +111,33 @@ Ten POs match Appendix A1, despite the overview mentioning twenty. Missing PO
 references are null; INV-009 retains PO-2024-999; INV-011 retains its vendor
 mismatch and closed PO. Expected AI labels are not seeded as model outputs.
 
-## PDF handling and corrections
+## Document handling and corrections
 
-Uploads are limited to 5 MB, 20 pages, and 50,000 extracted characters. Processing
-runs in a memory-limited worker with a ten-second deadline. Password-protected,
-malformed or over-limit PDFs are rejected explicitly. Text-based PDFs receive
-label-based field suggestions, not guaranteed extraction. Conflicting totals
-are not guessed. Extracted fields: invoice number, vendor, invoice date, PO
-number, amount and tax amount. Local patterns run first. If any field is still
-missing and `VISION_MODEL` is set (default `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`,
-same NVIDIA endpoint and key), the first and last page are rendered as images and
-read by that vision model, which fills only the gaps; local matches win. This is
-how scanned PDFs are read. Only PDFs the local patterns cannot fully read are sent
+Accepted files: PDF, JPG/JFIF and PNG (scans, phone photos, screenshots). Uploads
+are limited to 5 MB, 20 PDF pages, 50,000 extracted characters and 40 megapixels
+per image; the file type is checked by content, not just the extension. PDF
+processing runs in a memory-limited worker with a ten-second deadline.
+Password-protected, malformed or over-limit files are rejected explicitly.
+Text-based PDFs receive label-based field suggestions, not guaranteed extraction.
+Conflicting totals are not guessed. Extracted fields: invoice number, vendor,
+invoice date, PO number, amount and tax amount. Local patterns run first. If any
+field is still missing and `VISION_MODEL` is set (default
+`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, same NVIDIA endpoint and key),
+the page image (PDFs: first and last page) is read by that vision model, which
+fills only the gaps; local matches win. Image uploads have no text layer, so the
+vision model is their only reader; without `VISION_MODEL` they need manual entry.
+The model is told never to sum, calculate or guess, the printed date is parsed by
+the app rather than trusted from the model, and thinking mode is switched off for
+a 2-3 second response. Only documents the local patterns cannot fully read are sent
 to the model, and its output is validated and still needs human confirmation.
-If the model fails, local extraction is used. The three stages stay separate: (1) extraction,
+Model reads can still be wrong on low-quality images, so the analyst verifies
+each field. If the model fails, local extraction is used. The three stages stay
+separate: (1) extraction,
 (2) deterministic validation against PO, vendor and duplicate records (previewed
 before saving and re-run on triage), (3) LLM exception advice. Every
-upload requires human confirmation before invoice and PDF bytes are saved in one
-database transaction. Original PDFs are downloaded through an authenticated route.
+upload requires human confirmation before invoice and original file bytes are saved in one
+database transaction. Original documents are downloaded through an authenticated route
+with their stored content type.
 
 Corrections rematch the PO, clear active AI advice and human decisions, and reopen
 the invoice. Previous advice and decisions remain in audit history; original PDF
@@ -155,7 +165,7 @@ are unresolved. Empty denominators show zero percent or an em dash.
 | GET /api/invoices              | Filters: q, status, exceptions=true               |
 | POST /api/invoices             | JSON manual entry or multipart PDF plus fields   |
 | POST /api/invoices/extract     | Preview text and field suggestions locally       |
-| GET /api/invoices/:id/document | Authenticated download of the original PDF        |
+| GET /api/invoices/:id/document | Authenticated download of the original document   |
 | POST /api/invoices/triage      | Body: invoiceId; persist AI advice and audit      |
 | PATCH /api/invoices/:id        | Human decision or audited source-field correction|
 | /api/auth/[...nextauth]        | Credentials session endpoints                    |

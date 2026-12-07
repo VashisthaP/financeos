@@ -100,11 +100,11 @@ export function InvoiceForm({
     >
       {!editing && (
         <div className="md:col-span-2 rounded-lg border border-dashed border-[#aebea6] bg-[#f7f9f3] p-4">
-          <label htmlFor="pdf">Upload invoice PDF (optional)</label>
+          <label htmlFor="pdf">Upload invoice PDF or image (optional)</label>
           <input
             id="pdf"
             type="file"
-            accept=".pdf,application/pdf"
+            accept=".pdf,.jpg,.jpeg,.jfif,.png,application/pdf,image/jpeg,image/png"
             disabled={busy}
             onChange={async (event) => {
               const selected = event.target.files?.[0];
@@ -124,7 +124,7 @@ export function InvoiceForm({
               setBusy(true);
               try {
                 if (selected.size > 5 * 1024 * 1024)
-                  throw new Error("PDFs must be 5 MB or smaller.");
+                  throw new Error("Files must be 5 MB or smaller.");
                 const form = new FormData();
                 form.set("file", selected);
                 const preview = await sendForm("/api/invoices/extract", form);
@@ -149,7 +149,7 @@ export function InvoiceForm({
                 toast(
                   error instanceof Error
                     ? error.message
-                    : "PDF could not be read.",
+                    : "File could not be read.",
                   true,
                 );
               } finally {
@@ -158,8 +158,9 @@ export function InvoiceForm({
             }}
           />
           <p className="mt-2 text-xs text-[#66776e]">
-            Up to 5 MB / 20 pages. Text PDFs are read locally; scanned PDFs
-            are read by a vision model when one is configured.
+            Up to 5 MB / 20 pages. PDF, JPG, JFIF or PNG. Text PDFs are read
+            locally; scans and photos are read by a vision model when one is
+            configured.
           </p>
           {notice && (
             <p role="status" className="mt-3 text-sm text-[#526052]">
@@ -258,7 +259,7 @@ export function InvoiceForm({
             required
             onChange={(event) => setReviewed(event.target.checked)}
           />
-          I checked these fields against the original PDF.
+          I checked these fields against the original document.
         </label>
       )}
       <Button

@@ -10,10 +10,10 @@ export async function GET(
     const doc = await prisma.invoiceDocument.findUnique({
       where: { invoiceId: params.id },
     });
-    if (!doc) throw new ApiError(404, "This invoice has no attached PDF.");
+    if (!doc) throw new ApiError(404, "This invoice has no attached document.");
     return new Response(new Uint8Array(doc.data), {
       headers: {
-        "Content-Type": "application/pdf",
+        "Content-Type": doc.mimeType,
         "Content-Disposition": `attachment; filename="${doc.fileName}"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
